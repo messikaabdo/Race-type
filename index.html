@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Speed Typing Challenge</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Cairo:wght@400;600;700&display=swap');
+
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #94a3b8;
+            --accent: #6366f1;
+            --success: #10b981;
+            --enemy: #f43f5e;
+            --border: #e2e8f0;
+            --gold-start: #ffe259;
+            --gold-end: #ffa751;
+        }
+
+        body.dark-theme {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #64748b;
+            --border: #334155;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            perspective: 1000px;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 90%;
+            max-width: 650px;
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+            text-align: center;
+            box-sizing: border-box;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.4s ease, transform 0.4s ease, background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .screen.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            letter-spacing: -1px;
+            color: var(--text-main);
+        }
+
+        input[type="text"], select {
+            width: 100%;
+            max-width: 400px;
+            padding: 14px 18px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 1rem;
+            margin-bottom: 15px;
+            outline: none;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+            color: inherit;
+        }
+        body.dark-theme input[type="text"], body.dark-theme select {
+            background: #0f172a;
+        }
+
+        input[type="text"]:focus, select:focus {
+            border-color: var(--accent);
+            background: var(--card-bg);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        .btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            width: 100%;
+            max-width: 400px;
+            margin: 8px 0;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.2);
+            font-family: inherit;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.3);
+            filter: brightness(1.05);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #475569;
+            box-shadow: none;
+        }
+        body.dark-theme .btn-secondary {
+            background: #334155;
+            color: #cbd5e1;
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+            color: #1e293b;
+            box-shadow: none;
+        }
+        body.dark-theme .btn-secondary:hover {
+            background: #475569;
+            color: #f8fafc;
+        }
+
+        .btn-danger {
+            background: #fee2e2;
+            color: #ef4444;
+            box-shadow: none;
+        }
+        body.dark-theme .btn-danger {
+            background: rgba(239, 68, 68, 0.15);
+            color: #fca5a5;
+        }
+        .btn-danger:hover {
+            background: #fca5a5;
+            color: #b91c1c;
+            box-shadow: none;
+        }
+
+        .btn-google {
+            background: #ffffff;
+            color: #1f2937;
+            border: 1px solid #d1d5db;
+            padding: 14px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .btn-google:hover { background: #f9fafb; border-color: #9ca3af; transform: translateY(-1px); }
+        .btn-google svg { width: 20px; height: 20px; }
+
+        .divider {
+            margin: 20px 0;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .story-box {
+            font-size: 1.4rem;
+            line-height: 1.7;
+            text-align: left;
+            background: #f8fafc;
+            padding: 28px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            margin-bottom: 25px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        body.dark-theme .story-box { background: #0f172a; }
+
+        .word {
+            color: var(--text-muted);
+            margin-right: 8px;
+            display: inline-block;
+            transition: color 0.2s ease;
+        }
+
+        .word.current {
+            color: var(--accent);
+            font-weight: 700;
+            position: relative;
+            animation: wordPulse 1.5s infinite ease-in-out;
+        }
+
+        .word.correct {
+            color: var(--text-main);
+        }
+
+        @keyframes wordPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .progress-container {
+            width: 100%;
+            margin-top: 25px;
+            text-align: left;
+        }
+        .progress-row { margin-bottom: 16px; }
+        .progress-labels { display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; }
+        .bar-bg { background: #e2e8f0; height: 10px; border-radius: 99px; overflow: hidden; }
+        body.dark-theme .bar-bg { background: #334155; }
+        .bar-fill { height: 100%; width: 0%; transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        #my-bar { background: var(--success); }
+        #enemy-bar { background: var(--enemy); }
+
+        .leaderboard-table {
+            width: 100%;
+            max-width: 450px;
+            margin-top: 15px;
+            border-collapse: collapse;
+        }
+        .leaderboard-table th, .leaderboard-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+        }
+        .leaderboard-table th { color: var(--text-muted); font-weight: 600; font-size: 0.9rem; }
+        .leaderboard-table td { font-weight: 500; }
+
+        .gold-badge-shimmer {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            background: linear-gradient(135deg, var(--gold-start) 0%, var(--gold-end) 100%);
+            color: #fff;
+            font-size: 0.75rem;
+            font-weight: 800;
+            border-radius: 6px;
+            margin-left: 8px;
+            margin-right: 8px;
+            box-shadow: 0 0 10px rgba(255, 167, 81, 0.5);
+            position: relative;
+            overflow: hidden;
+            vertical-align: middle;
+            animation: badgePulse 2s infinite ease-in-out;
+        }
+        .gold-badge-shimmer::after {
+            content: '';
+            position: absolute;
+            top: -50%; right: -50%; bottom: -50%; left: -50%;
+            background: linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,0.6) 50%, rgba(255,255,255,0) 100%);
+            transform: rotate(45deg) translateY(-30%);
+            animation: shimmerEffect 2.5s infinite linear;
+        }
+        @keyframes badgePulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 8px rgba(255, 167, 81, 0.4); }
+            50% { transform: scale(1.1); box-shadow: 0 0 15px rgba(255, 167, 81, 0.8); }
+        }
+        @keyframes shimmerEffect {
+            0% { transform: rotate(45deg) translateY(-100%); }
+            100% { transform: rotate(45deg) translateY(100%); }
+        }
+
+        .profile-grid, .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            width: 100%;
+            max-width: 420px;
+            margin: 20px 0;
+        }
+        .stat-card {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        body.dark-theme .stat-card { background: #0f172a; }
+        .stat-val { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+        .stat-lbl { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
+        .profile-id-box {
+            grid-column: span 2;
+            background: rgba(99, 102, 241, 0.05);
+            border: 1px dashed var(--accent);
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding: 12px;
+            border-radius: 10px;
+            color: var(--text-main);
+        }
+        .settings-row {
+            grid-column: span 2;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-align: left;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen" class="screen active">
+        <h1 data-en="Type Race" data-ar="سباق الكتابة">Type Race</h1>
+        <p style="color: var(--text-muted); margin-bottom: 25px;" data-en="Sign in with Google to manage your global ID & stats" data-ar="سجل دخولك عبر جوجل لتخصيص هويتك الرقمية وإحصائياتك">Sign in with Google to manage your global ID & stats</p>
+        
+        <button class="btn-google" onclick="loginWithGoogle()">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"/>
+                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335"/>
+            </svg>
+            <span data-en="Sign in with Google" data-ar="تسجيل الدخول باستخدام Google">Sign in with Google</span>
+        </button>
+    </div>
+
+    <div id="main-menu" class="screen">
+        <h1 id="welcome-msg">Welcome</h1>
+        <button class="btn" onclick="startRandomMatch()" data-en="Play Random Match" data-ar="لعب مباراة عشوائية">Play Random Match</button>
+        <div class="divider" data-en="OR" data-ar="أو">OR</div>
+        <button class="btn btn-secondary" onclick="createFriendMatch()" data-en="Challenge a Friend" data-ar="تحدي صديق برابط">Challenge a Friend</button>
+        <button class="btn btn-secondary" onclick="showLeaderboard()" data-en="Daily Leaderboard" data-ar="لوحة الصدارة اليومية">Daily Leaderboard</button>
+        
+        <div style="display: flex; gap: 10px; width: 100%; max-width: 400px; margin-top: 8px;">
+            <button class="btn btn-secondary" style="margin:0;" onclick="showProfile()" data-en="Profile" data-ar="الملف الشخصي">Profile</button>
+            <button class="btn btn-secondary" style="margin:0;" onclick="showSettings()" data-en="Settings" data-ar="الإعدادات">Settings</button>
+        </div>
+        <button class="btn btn-danger" style="margin-top: 15px;" onclick="logoutUser()" data-en="Log Out" data-ar="تسجيل الخروج">Log Out</button>
+    </div>
+
+    <div id="profile-screen" class="screen">
+        <h1 data-en="Player Profile" data-ar="الملف الشخصي">Player Profile</h1>
+        <input type="text" id="profile-name-input" placeholder="Change username..." maxlength="15">
+        <button class="btn" style="padding: 10px 20px; font-size: 0.9rem;" onclick="updateProfileName()" data-en="Update Name" data-ar="تحديث الاسم">Update Name</button>
+        
+        <div class="profile-grid">
+            <div id="profile-id-display" class="profile-id-box">ID: Loading...</div>
+            <div class="stat-card"><div id="stat-matches" class="stat-val">0</div><div class="stat-lbl" data-en="Played" data-ar="لعب">Played</div></div>
+            <div class="stat-card"><div id="stat-wins" class="stat-val">0</div><div class="stat-lbl" data-en="Wins" data-ar="فوز">Wins</div></div>
+            <div class="stat-card" style="grid-column: span 2;"><div id="stat-losses" class="stat-val">0</div><div class="stat-lbl" data-en="Losses" data-ar="خسارة">Losses</div></div>
+        </div>
+        <button class="btn btn-secondary" onclick="switchScreen('main-menu')" data-en="Back to Menu" data-ar="العودة للقائمة">Back to Menu</button>
+    </div>
+
+    <div id="settings-screen" class="screen">
+        <h1 data-en="Game Settings" data-ar="إعدادات الموقع">Game Settings</h1>
+        <div class="settings-grid">
+            <div class="settings-row">
+                <span style="font-weight:600;" data-en="Interface Language" data-ar="لغة الموقع">Interface Language</span>
+                <select id="setting-lang" onchange="changeLanguage(this.value)" style="max-width:160px; margin:0; padding:8px 12px;">
+                    <option value="en">English</option>
+                    <option value="ar">العربية</option>
+                </select>
+            </div>
+            <div class="settings-row" style="margin-top:10px;">
+                <span style="font-weight:600;" data-en="Display Theme" data-ar="مظهر الشاشة">Display Theme</span>
+                <select id="setting-theme" onchange="changeTheme(this.value)" style="max-width:160px; margin:0; padding:8px 12px;">
+                    <option value="light">Light Mode</option>
+                    <option value="dark">Dark Mode</option>
+                </select>
+            </div>
+        </div>
+        <button class="btn btn-secondary" style="margin-top:20px;" onclick="switchScreen('main-menu')" data-en="Save & Close" data-ar="حفظ وإغلاق">Save & Close</button>
+    </div>
+
+    <div id="lobby-screen" class="screen">
+        <h1 id="lobby-title">Finding a Match...</h1>
+        <p id="lobby-status" style="color: var(--text-muted); margin-bottom: 20px;">Searching for an opponent...</p>
+        <div id="link-container" style="display:none; width:100%;">
+            <input type="text" id="share-link" readonly style="text-align:center; font-weight:500;">
+            <button class="btn btn-secondary" onclick="copyLink()" data-en="Copy Room Link" data-ar="نسخ رابط الغرفة">Copy Room Link</button>
+        </div>
+        <button class="btn btn-secondary" style="margin-top:20px;" onclick="cancelMatchmaking()" data-en="Cancel" data-ar="إلغاء">Cancel</button>
+    </div>
+
+    <div id="game-screen" class="screen">
+        <div class="story-box" id="story-box"></div>
+        <input type="text" id="game-input" placeholder="Type the words here..." autocomplete="off" oninput="handleTyping()">
+        
+        <div class="progress-container">
+            <div class="progress-row">
+                <div class="progress-labels"><span id="my-name-lbl">You</span><span id="my-pct">0%</span></div>
+                <div class="bar-bg"><div id="my-bar" class="bar-fill"></div></div>
+            </div>
+            <div class="progress-row">
+                <div class="progress-labels"><span id="enemy-name-lbl">Opponent</span><span id="enemy-pct">0%</span></div>
+                <div class="bar-bg"><div id="enemy-bar" class="bar-fill"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="leaderboard-screen" class="screen">
+        <h1 data-en="Daily Top 10" data-ar="أفضل 10 لاعبين اليوم">Daily Top 10</h1>
+        <p style="color: var(--text-muted); font-size: 0.85rem; margin-top:-15px; margin-bottom: 15px;" data-en="Resets every 24 hours automatically" data-ar="يتم تصفير القائمة ومسح البيانات تلقائياً كل 24 ساعة">Resets every 24 hours automatically</p>
+        <table class="leaderboard-table">
+            <thead>
+                <tr>
+                    <th id="th-rank" data-en="Rank" data-ar="الترتيب">Rank</th>
+                    <th id="th-player" data-en="Player" data-ar="اللاعب">Player</th>
+                    <th id="th-wins" data-en="Wins" data-ar="الفوز">Wins</th>
+                </tr>
+            </thead>
+            <tbody id="leaderboard-body"></tbody>
+        </table>
+        <button class="btn btn-secondary" style="margin-top:25px;" onclick="goToMenu()" data-en="Back to Menu" data-ar="العودة للقائمة">Back to Menu</button>
+    </div>
+
+    <div id="result-screen" class="screen">
+        <h1 id="result-title">Match Ended</h1>
+        <p id="result-desc" style="font-size:1.2rem; color:var(--text-muted); margin-bottom:25px;"></p>
+        <button class="btn" onclick="goToMenu()" data-en="Main Menu" data-ar="القائمة الرئيسية">Main Menu</button>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+        import { getDatabase, ref, set, push, onValue, update, remove, runTransaction } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-database.js";
+        import { getAuth, signInWithRedirect, getRedirectResult, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAjECg-ETU-Sr_-zeh9mqI-paVcxM4fstM",
+            authDomain: "hack-173bf.firebaseapp.com",
+            databaseURL: "https://hack-173bf-default-rtdb.firebaseio.com",
+            projectId: "hack-173bf",
+            storageBucket: "hack-173bf.firebasestorage.app",
+            messagingSenderId: "1029695747304",
+            appId: "1:1029695747304:web:c87b4a8c5351366a8e455d",
+            measurementId: "G-SD5GXQMKSC"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const auth = getAuth(app);
+        const provider = new GoogleAuthProvider();
+
+        let myName = "";
+        let myUID = "";          
+        let myNumericID = "";    
+        let currentRoomId = null;
+        let myRole = ""; 
+        let wordsArray = [];
+        let currentWordIndex = 0;
+        let roomListener = null;
+        let currentLang = "en";
+
+        const dynamicStories = [
+            "Consistency is the key to unlocking your true potential over time.",
+            "Great things never came from comfort zones so keep pushing forward.",
+            "Innovation distinguishes between a leader and a follower in this world.",
+            "The beautiful thing about learning is that no one can take it away.",
+            "Action is the foundational key to all success and major achievements.",
+            "Believe you can and you are already halfway there to your target.",
+            "Every champion was once a contender that refused to give up on dreams."
+        ];
+
+        // معالجة نتيجة إعادة التوجيه بعد الدخول تلقائياً لمنع أخطاء الملفات المحلية
+        getRedirectResult(auth).catch((err) => {
+            console.error("Redirect Auth Error: ", err);
+        });
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                myUID = user.uid;
+                const userProfileRef = ref(db, `users_profiles/${myUID}`);
+                onValue(userProfileRef, (snapshot) => {
+                    const profile = snapshot.val();
+                    if (profile) {
+                        myName = profile.name;
+                        myNumericID = profile.numericId;
+                    } else {
+                        myNumericID = Math.floor(1000000000 + Math.random() * 9000000000).toString();
+                        myName = user.displayName || "Racer_" + myNumericID.substring(0,4);
+                        set(userProfileRef, {
+                            name: myName,
+                            numericId: myNumericID,
+                            matches: 0,
+                            wins: 0,
+                            losses: 0
+                        });
+                    }
+                    
+                    document.getElementById('welcome-msg').innerText = (currentLang === "ar") ? `مرحباً، ${myName}` : `Welcome, ${myName}`;
+                    document.getElementById('profile-name-input').value = myName;
+                    switchScreen('main-menu');
+                    checkUrlParameters();
+                }, { onlyOnce: true });
+
+            } else {
+                switchScreen('login-screen');
+            }
+        });
+
+        window.loginWithGoogle = function() {
+            signInWithRedirect(auth, provider).catch((err) => alert("Login Error: " + err.message));
+        };
+
+        window.logoutUser = function() {
+            signOut(auth).catch((err) => alert(err.message));
+        };
+
+        window.switchScreen = function(id) {
+            document.querySelectorAll('.screen').forEach(s => {
+                s.classList.remove('active');
+            });
+            setTimeout(() => {
+                const target = document.getElementById(id);
+                if(target) target.classList.add('active');
+            }, 50);
+        };
+
+        window.goToMenu = function() {
+            if(currentRoomId) {
+                remove(ref(db, `rooms/${currentRoomId}`));
+                currentRoomId = null;
+            }
+            switchScreen('main-menu');
+        };
+
+        function checkUrlParameters() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const roomId = urlParams.get('room');
+            if(roomId) {
+                joinSpecificRoom(roomId);
+            }
+        }
+
+        function getRandomStory() {
+            const idx = Math.floor(Math.random() * dynamicStories.length);
+            return dynamicStories[idx];
+        }
+
+        function getTodayDateString() {
+            const today = new Date();
+            return today.toISOString().split('T')[0];
+        }
+
+        window.showProfile = function() {
+            switchScreen('profile-screen');
+            const userProfileRef = ref(db, `users_profiles/${myUID}`);
+            onValue(userProfileRef, (snapshot) => {
+                const data = snapshot.val();
+                if(data) {
+                    document.getElementById('profile-id-display').innerText = `ID: ${data.numericId}`;
+                    document.getElementById('stat-matches').innerText = data.matches || 0;
+                    document.getElementById('stat-wins').innerText = data.wins || 0;
+                    document.getElementById('stat-losses').innerText = data.losses || 0;
+                }
+            }, { onlyOnce: true });
+        };
+
+        window.updateProfileName = function() {
+            const newName = document.getElementById('profile-name-input').value.trim();
+            if(!newName) return alert(currentLang === "ar" ? "الرجاء إدخال اسم صحيح" : "Please enter a valid name");
+            
+            update(ref(db, `users_profiles/${myUID}`), { name: newName }).then(() => {
+                myName = newName;
+                document.getElementById('welcome-msg').innerText = (currentLang === "ar") ? `مرحباً، ${myName}` : `Welcome, ${myName}`;
+                alert(currentLang === "ar" ? "تم تحديث الاسم بنجاح سحابياً!" : "Name updated successfully!");
+                switchScreen('main-menu');
+            });
+        };
+
+        window.showSettings = function() {
+            switchScreen('settings-screen');
+        };
+
+        window.changeTheme = function(theme) {
+            if(theme === "dark") {
+                document.body.classList.add('dark-theme');
+                document.getElementById('setting-theme').value = "dark";
+            } else {
+                document.body.classList.remove('dark-theme');
+                document.getElementById('setting-theme').value = "light";
+            }
+        };
+
+        window.changeLanguage = function(lang) {
+            currentLang = lang;
+            document.getElementById('setting-lang').value = lang;
+            document.querySelectorAll('[data-en]').forEach(el => {
+                el.innerText = el.getAttribute(`data-${lang}`);
+            });
+            
+            const gameInput = document.getElementById('game-input');
+            const profileInput = document.getElementById('profile-name-input');
+            
+            if(lang === "ar") {
+                if(gameInput) gameInput.placeholder = "اكتب الكلمات الظاهرة هنا...";
+                if(profileInput) profileInput.placeholder = "تغيير اسم المستخدم...";
+                document.getElementById('welcome-msg').innerText = `مرحباً، ${myName}`;
+            } else {
+                if(gameInput) gameInput.placeholder = "Type the words here...";
+                if(profileInput) profileInput.placeholder = "Change username...";
+                document.getElementById('welcome-msg').innerText = `Welcome, ${myName}`;
+            }
+        };
+
+        window.startRandomMatch = function() {
+            document.getElementById('link-container').style.display = 'none';
+            document.getElementById('lobby-title').innerText = (currentLang === "ar") ? "جاري البحث عن مباراة..." : "Finding a Match...";
+            document.getElementById('lobby-status').innerText = (currentLang === "ar") ? "جاري البحث عن لاعب عشوائي متصل..." : "Searching for a random player...";
+            switchScreen('lobby-screen');
+
+            const matchmakingRef = ref(db, 'matchmaking');
+            onValue(matchmakingRef, (snapshot) => {
+                const data = snapshot.val();
+                let foundRoom = null;
+
+                if(data) {
+                    for(let id in data) {
+                        if(data[id].status === "waiting") {
+                            foundRoom = id;
+                            break;
+                        }
+                    }
+                }
+
+                if(foundRoom) {
+                    remove(ref(db, `matchmaking/${foundRoom}`)); 
+                    currentRoomId = foundRoom;
+                    myRole = "p2";
+                    update(ref(db, `rooms/${currentRoomId}`), {
+                        p2_name: myName,
+                        p2_uid: myUID,
+                        p2_progress: 0,
+                        status: "playing"
+                    });
+                    initRoomListener();
+                } else {
+                    const newRoomRef = push(ref(db, 'rooms'));
+                    currentRoomId = newRoomRef.key;
+                    myRole = "p1";
+
+                    set(newRoomRef, {
+                        p1_name: myName,
+                        p1_uid: myUID,
+                        p1_progress: 0,
+                        p2_name: "",
+                        p2_uid: "",
+                        p2_progress: 0,
+                        status: "waiting",
+                        story: getRandomStory()
+                    });
+
+                    set(ref(db, `matchmaking/${currentRoomId}`), { status: "waiting" });
+                    initRoomListener();
+                }
+            }, { onlyOnce: true });
+        };
+
+        window.createFriendMatch = function() {
+            document.getElementById('lobby-title').innerText = (currentLang === "ar") ? "تحدي صديق" : "Challenge a Friend";
+            document.getElementById('lobby-status').innerText = (currentLang === "ar") ? "أرسل الرابط التالي إلى صديقك لدخول اللعبة:" : "Send the link below to your friend:";
+            const newRoomRef = push(ref(db, 'rooms'));
+            currentRoomId = newRoomRef.key;
+            myRole = "p1";
+
+            set(newRoomRef, {
+                p1_name: myName,
+                p1_uid: myUID,
+                p1_progress: 0,
+                p2_name: "",
+                p2_uid: "",
+                p2_progress: 0,
+                status: "waiting",
+                story: getRandomStory()
+            });
+
+            const gameUrl = `${window.location.origin}${window.location.pathname}?room=${currentRoomId}`;
+            document.getElementById('share-link').value = gameUrl;
+            document.getElementById('link-container').style.display = 'block';
+            switchScreen('lobby-screen');
+            initRoomListener();
+        };
+
+        function joinSpecificRoom(roomId) {
+            currentRoomId = roomId;
+            myRole = "p2";
+            document.getElementById('lobby-title').innerText = (currentLang === "ar") ? "جاري الاتصال..." : "Connecting...";
+            document.getElementById('lobby-status').innerText = (currentLang === "ar") ? "يتم الآن الدخول إلى غرفة صديقك..." : "Connecting to your friend's room...";
+            switchScreen('lobby-screen');
+
+            update(ref(db, `rooms/${currentRoomId}`), {
+                p2_name: myName,
+                p2_uid: myUID,
+                p2_progress: 0,
+                status: "playing"
+            });
+            initRoomListener();
+        }
+
+        window.copyLink = function() {
+            const linkBox = document.getElementById('share-link');
+            linkBox.select();
+            document.execCommand('copy');
+            alert(currentLang === "ar" ? "تم نسخ الرابط بنجاح! أرسله لصديقك." : "Link copied! Send it to your friend.");
+        };
+
+        window.cancelMatchmaking = function() {
+            if(currentRoomId) {
+                remove(ref(db, `rooms/${currentRoomId}`));
+                remove(ref(db, `matchmaking/${currentRoomId}`));
+            }
+            switchScreen('main-menu');
+        };
+
+        function initRoomListener() {
+            const roomRef = ref(db, `rooms/${currentRoomId}`);
+            roomListener = onValue(roomRef, (snapshot) => {
+                const roomData = snapshot.val();
+                if(!roomData) return;
+
+                if(roomData.status === "playing" && !document.getElementById('game-screen').classList.contains('active')) {
+                    setupGameLayout(roomData.story);
+                    document.getElementById('my-name-lbl').innerText = myName;
+                    document.getElementById('enemy-name-lbl').innerText = (myRole === "p1") ? roomData.p2_name : roomData.p1_name;
+                    switchScreen('game-screen');
+                    document.getElementById('game-input').focus();
+                }
+
+                if(roomData.status === "playing" || roomData.status === "finished") {
+                    const myProg = (myRole === "p1") ? roomData.p1_progress : roomData.p2_progress;
+                    const enemyProg = (myRole === "p1") ? roomData.p2_progress : roomData.p1_progress;
+                    updateVisualBars(myProg, enemyProg);
+                }
+
+                if(roomData.status === "finished") {
+                    handleMatchEnd(roomData.winner);
+                }
+            });
+        }
+
+        function setupGameLayout(story) {
+            wordsArray = story.split(" ");
+            currentWordIndex = 0;
+            const box = document.getElementById('story-box');
+            box.innerHTML = "";
+            wordsArray.forEach((word, index) => {
+                let span = document.createElement('span');
+                span.innerText = word;
+                span.className = "word" + (index === 0 ? " current" : "");
+                box.appendChild(span);
+            });
+            document.getElementById('game-input').value = "";
+        }
+
+        window.handleTyping = function() {
+            const inputField = document.getElementById('game-input');
+            const typed = inputField.value;
+            const target = wordsArray[currentWordIndex];
+
+            if(typed.endsWith(" ")) {
+                if(typed.trim() === target) {
+                    const spans = document.getElementById('story-box').getElementsByClassName('word');
+                    spans[currentWordIndex].className = "word correct";
+                    currentWordIndex++;
+
+                    const percent = Math.round((currentWordIndex / wordsArray.length) * 100);
+                    
+                    const updates = {};
+                    updates[`${myRole}_progress`] = percent;
+                    if(currentWordIndex >= wordsArray.length) {
+                        updates[`status`] = "finished";
+                        updates[`winner`] = myName;
+                    }
+                    update(ref(db, `rooms/${currentRoomId}`), updates);
+
+                    if(currentWordIndex < wordsArray.length) {
+                        spans[currentWordIndex].className = "word current";
+                        inputField.value = "";
+                    }
+                }
+            }
+        };
+
+        function updateVisualBars(myPct, enemyPct) {
+            document.getElementById('my-bar').style.width = myPct + "%";
+            document.getElementById('my-pct').innerText = myPct + "%";
+            document.getElementById('enemy-bar').style.width = enemyPct + "%";
+            document.getElementById('enemy-pct').innerText = enemyPct + "%";
+        }
+
+        function handleMatchEnd(winnerName) {
+            if(roomListener) roomListener(); 
+            switchScreen('result-screen');
+            
+            const desc = document.getElementById('result-desc');
+            const isWinner = (winnerName === myName);
+            
+            if(isWinner) {
+                document.getElementById('result-title').innerText = (currentLang === "ar") ? "انتصار باهر! 🎉" : "Victory! 🎉";
+                desc.innerText = (currentLang === "ar") ? "سرعة مذهلة في الكتابة، لقد فزت بالسباق!" : "Fantastic typing skills! You won.";
+            } else {
+                document.getElementById('result-title').innerText = (currentLang === "ar") ? "هزيمة 🏁" : "Defeat 🏁";
+                desc.innerText = (currentLang === "ar") ? `انتهى السباق بفوز اللاعب ${winnerName}` : `${winnerName} finished typing before you.`;
+            }
+
+            const userProfileRef = ref(db, `users_profiles/${myUID}`);
+            runTransaction(userProfileRef, (current) => {
+                if(current) {
+                    current.matches = (current.matches || 0) + 1;
+                    if(isWinner) {
+                        current.wins = (current.wins || 0) + 1;
+                    } else {
+                        current.losses = (current.losses || 0) + 1;
+                    }
+                }
+                return current;
+            });
+
+            if(isWinner) {
+                incrementWinCount();
+            }
+        }
+
+        function incrementWinCount() {
+            const todayStr = getTodayDateString();
+            
+            const metaRef = ref(db, 'leaderboard_metadata/last_date');
+            onValue(metaRef, (snapshot) => {
+                const lastSavedDate = snapshot.val();
+                if(lastSavedDate && lastSavedDate !== todayStr) {
+                    remove(ref(db, 'leaderboard')); 
+                    set(ref(db, 'leaderboard_metadata/last_date'), todayStr);
+                } else if(!lastSavedDate) {
+                    set(ref(db, 'leaderboard_metadata/last_date'), todayStr);
+                }
+            }, { onlyOnce: true });
+
+            const leaderboardPlayerRef = ref(db, `leaderboard/${myUID}`);
+            runTransaction(leaderboardPlayerRef, (currentData) => {
+                if (currentData === null) {
+                    return { name: myName, wins: 1 };
+                } else {
+                    currentData.wins = (currentData.wins || 0) + 1;
+                    currentData.name = myName; 
+                    return currentData;
+                }
+            });
+        }
+
+        window.showLeaderboard = function() {
+            switchScreen('leaderboard-screen');
+            
+            const todayStr = getTodayDateString();
+            onValue(ref(db, 'leaderboard_metadata/last_date'), (snapshot) => {
+                const lastSavedDate = snapshot.val();
+                if(lastSavedDate && lastSavedDate !== todayStr) {
+                    remove(ref(db, 'leaderboard'));
+                    set(ref(db, 'leaderboard_metadata/last_date'), todayStr);
+                }
+            }, { onlyOnce: true });
+
+            const topPlayersRef = ref(db, 'leaderboard');
+            onValue(topPlayersRef, (snapshot) => {
+                const data = snapshot.val();
+                const tbody = document.getElementById('leaderboard-body');
+                tbody.innerHTML = "";
+
+                if(!data) {
+                    tbody.innerHTML = `<tr><td colspan='3' style='text-align:center;'>${currentLang === "ar" ? "لا توجد سجلات لليوم حتى الآن" : "No records for today yet"}</td></tr>`;
+                    return;
+                }
+
+                let playersList = Object.values(data);
+                playersList.sort((a, b) => b.wins - a.wins);
+
+                const top10 = playersList.slice(0, 10);
+                top10.forEach((player, idx) => {
+                    let badgeHTML = "";
+                    if(idx === 0) {
+                        badgeHTML = `<span class="gold-badge-shimmer">1</span>`;
+                    } else {
+                        badgeHTML = `#${idx + 1}`;
+                    }
+
+                    let row = `<tr>
+                        <td>${badgeHTML}</td>
+                        <td style="${idx === 0 ? 'font-weight: 700; color: var(--accent);' : ''}">${player.name}</td>
+                        <td>${player.wins}</td>
+                    </tr>`;
+                    tbody.innerHTML += row;
+                });
+            }, { onlyOnce: true });
+        };
+    </script>
+</body>
+</html>
